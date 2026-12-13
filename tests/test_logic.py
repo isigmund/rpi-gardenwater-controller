@@ -81,21 +81,28 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(o.rel1 or o.rel4)
         self.assertEqual(self.c.timer_remaining(11.0), 0.0)
 
-    def test_second_long_press_with_ac_active_restarts_timer(self):
+    def test_ac4_ignored_while_ac1_or_ac2_active(self):
+        for a1, a2 in ((True, False), (False, True)):
+            c = Controller()
+            hold(c, 0, 1.0, a1=a1, a2=a2, a4=True)
+            self.assertEqual(c.timer_remaining(1.0), 0.0)
+            o = c.update(2, False, False, False)
+            self.assertFalse(o.rel4)
+
+    def test_ac4_ignored_does_not_fire_later_when_ac_drops(self):
+        hold(self.c, 0, 1.0, a1=True, a4=True)
+        hold(self.c, 1.1, 3.0, a4=True)  # AC1 weg, AC4 weiter gehalten
+        self.assertEqual(self.c.timer_remaining(3.0), 0.0)
+
+    def test_ac4_ignored_does_not_cancel_running_timer(self):
         hold(self.c, 0, 1.0, a4=True)
-        self.c.update(1.5, False, False, False)
-        o = hold(self.c, 100, 101.0, a1=True, a4=True)
+        o = hold(self.c, 10, 11.0, a1=True, a4=True)
         self.assertTrue(o.rel4)
-        self.assertAlmostEqual(self.c.timer_remaining(101.0), 1800)
+        self.assertGreater(self.c.timer_remaining(11.0), 0)
 
     def test_held_ac4_fires_only_once(self):
         hold(self.c, 0, 5.0, a4=True)
         self.assertGreater(self.c.timer_remaining(5.0), 0)
-
-    def test_ac4_during_ac1_starts_timer_that_outlasts_ac1(self):
-        hold(self.c, 0, 1.0, a1=True, a4=True)
-        o = self.c.update(2, False, False, False)
-        self.assertTrue(o.rel4)
 
 
 if __name__ == "__main__":

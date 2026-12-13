@@ -35,9 +35,9 @@ class Controller:
     - Rel4 (und Rel1 immer gemeinsam mit Rel4) ist an, solange AC1 oder AC2
       aktiv ist oder der Timer läuft.
     - AC4 länger als `long_press` Sekunden aktiv (einmal pro Betätigung):
+        * AC1 oder AC2 aktiv       -> ignoriert
         * Timer läuft nicht        -> Timer starten (`run_time` Sekunden)
-        * Timer läuft, AC1/AC2 aus -> Timer abbrechen (alles aus)
-        * Timer läuft, AC1/AC2 an  -> Timer neu starten
+        * Timer läuft              -> Timer abbrechen (alles aus)
     - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.
     """
 
@@ -64,8 +64,10 @@ class Controller:
             if self._ac4_since is None:
                 self._ac4_since = now
             if not self._ac4_fired and now - self._ac4_since >= self.long_press:
-                self._ac4_fired = True
-                if self._timer_end is not None and not (ac1 or ac2):
+                self._ac4_fired = True  # Betätigung ist verbraucht, auch wenn ignoriert
+                if ac1 or ac2:
+                    pass  # AC1/AC2 aktiv: AC4 wird ignoriert
+                elif self._timer_end is not None:
                     self._timer_end = None
                 else:
                     self._timer_end = now + self.run_time
