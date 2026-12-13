@@ -1,0 +1,74 @@
+"""Reine Steuerlogik ohne Hardwarezugriff (einfach testbar)."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+class Debouncer:
+    """Übernimmt einen neuen Wert erst, wenn er `delay` Sekunden stabil anliegt."""
+
+    def __init__(self, delay: float, initial: bool = False) -> None:
+        self.delay = delay
+        self.value = initial
+        self._candidate = initial
+        self._since = 0.0
+
+    def update(self, raw: bool, now: float) -> bool:
+        if raw != self._candidate:
+            self._candidate = raw
+            self._since = now
+        if self._candidate != self.value and now - self._since >= self.delay:
+            self.value = self._candidate
+        return self.value
+
+
+@dataclass
+class Outputs:
+    rel1: bool
+    rel4: bool
+
+
+class Controller:
+    """Zustandsautomat.
+
+    Regeln:
+    - Rel4 (und Rel1 immer gemeinsam mit Rel4) ist an, solange AC1 oder AC2
+      aktiv ist oder der Timer läuft.
+    - AC4 länger als `long_press` Sekunden aktiv (einmal pro Betätigung):
+        * Timer läuft nicht        -> Timer starten (`run_time` Sekunden)
+        * Timer läuft, AC1/AC2 aus -> Timer abbrechen (alles aus)
+        * Timer läuft, AC1/AC2 an  -> Timer neu starten
+    - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.
+    """
+
+    def __init__(self, run_time: float = 1800.0, long_press: float = 1.0) -> None:
+        self.run_time = run_time
+        self.long_press = long_press
+        self._timer_end: float | None = None
+        self._ac4_since: float | None = None
+        self._ac4_fired = False
+
+    def timer_remaining(self, now: float) -> float:
+        if self._timer_end is None:
+            return 0.0
+        return max(0.0, self._timer_end - now)
+
+    def update(self, now: float, ac1: bool, ac2: bool, ac4: bool) -> Outputs:
+        if self._timer_end is not None and now >= self._timer_end:
+            self._timer_end = None
+
+        if not ac4:
+            self._ac4_since = None
+            self._ac4_fired = False
+        else:
+            if self._ac4_since is None:
+                self._ac4_since = now
+            if not self._ac4_fired and now - self._ac4_since >= self.long_press:
+                self._ac4_fired = True
+                if self._timer_end is not None and not (ac1 or ac2):
+                    self._timer_end = None
+                else:
+                    self._timer_end = now + self.run_time
+
+        run = ac1 or ac2 or self._timer_end is not None
+        return Outputs(rel1=run, rel4=run)

@@ -1,0 +1,12 @@
+[Unit]
+Description=Gartenwasser-Steuerung
+After=multi-user.target
+
+[Service]
+ExecStart=/usr/bin/python3 -m gardenwater.main -c /etc/gardenwater.toml
+WorkingDirectory=/opt/rpi-gardenwater-controller
+Restart=on-failure
+User=pi
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+# Kopie nach /etc/gardenwater.toml; nur Abweichungen von den Standardwerten nötig.
+[pins]            # BCM-Nummern
+ac1 = 12
+ac2 = 16
+ac4 = 21
+rel1 = 23
+rel4 = 15
+
+[inputs]
+active_low = true   # true: "aktiv" = Pin auf GND (Pull-up intern). ANNAHME, bitte an Hardware prüfen
+debounce_s = 0.2
+long_press_s = 1.0
+
+[relays]
+active_low = true   # true: Relais zieht bei Pin = LOW an. ANNAHME, bitte an Hardware prüfen
+
+[timer]
+run_minutes = 30
