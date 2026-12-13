@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7490">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Gartenwasser</title>
+</head>
+<body>
+<header><h1>Gartenwasser</h1><span id="conn" class="conn">…</span></header>
+<main>
+  <section>
+    <h2>Eingänge</h2>
+    <div class="grid">
+      <div class="item" id="ac1"><span>AC1</span><b class="pill">–</b></div>
+      <div class="item" id="ac2"><span>AC2</span><b class="pill">–</b></div>
+      <div class="item" id="ac4"><span>AC4</span><b class="pill">–</b></div>
+    </div>
+  </section>
+  <section>
+    <h2>Ausgänge</h2>
+    <div class="grid">
+      <div class="item" id="rel1"><span>Rel1</span><b class="pill">–</b></div>
+      <div class="item" id="rel4"><span>Rel4</span><b class="pill">–</b></div>
+    </div>
+  </section>
+  <section>
+    <h2>Timer</h2>
+    <div class="timer"><div id="bar"></div></div>
+    <p id="timertext">–</p>
+    <button id="press" type="button">AC4 auslösen</button>
+    <p id="msg" class="hint"></p>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

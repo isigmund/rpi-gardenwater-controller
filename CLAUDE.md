@@ -7,3 +7,4 @@ Raspberry-Pi-Dienst für Gartenwasser (Pins/Logik siehe README). Sprache der Dok
 - Jede Logikänderung braucht einen Test in `tests/test_logic.py`.
 - Tests: `python3 -m unittest discover -s tests -t .`
 - Polarität (active_low) von Ein-/Ausgängen ist eine Annahme, per Config änderbar.
+- Web: `gardenwater/web.py` (http.server, Thread), `gardenwater/state.py` (geteilter Zustand, virtueller AC4-Druck), PWA-Dateien in `gardenwater/static/` (kein Build). Bei Änderungen an statischen Dateien `CACHE` in `sw.js` hochzählen.

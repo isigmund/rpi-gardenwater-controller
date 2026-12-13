@@ -21,6 +21,19 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC1, AC2, AC4) 
 - Ist AC4 erneut länger als 1 s aktiv, während der Timer läuft (und AC1/AC2 inaktiv sind), wird der Timer abgebrochen (alles aus).
 - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.
 
+## Web-Interface (PWA)
+
+Läuft im selben Dienst (nur Standardbibliothek) auf `http://<pi>:8080`:
+
+- zeigt den entprellten Zustand von AC1, AC2, AC4, Rel1, Rel4 und die Timer-Restzeit (Aktualisierung jede Sekunde)
+- Button „AC4 auslösen“ wirkt wie ein langer AC4-Druck, inkl. aller Regeln (wird bei aktivem AC1/AC2 ignoriert, bricht einen laufenden Timer ab)
+- responsiv (Handy, Tablet, PC), Hell-/Dunkelmodus, installierbar als App (Manifest, Service Worker, Icons)
+- JSON-API: `GET /api/state`, `POST /api/ac4`
+
+**Sicherheit:** Ohne `token` kann jeder im Netz AC4 auslösen. Nur im vertrauenswürdigen LAN betreiben oder in `[web]` ein `token` setzen. Installation als PWA auf dem Handy verlangt HTTPS (oder `localhost`); über reines `http://<pi>:8080` funktioniert das Web-Interface, aber der Browser bietet die Installation meist nicht an. Dafür einen Reverse-Proxy (z. B. Caddy) mit Zertifikat davorsetzen.
+
+Icons neu erzeugen: `python3 tools/make_icons.py`.
+
 ## Installation (Pi)
 
 ```

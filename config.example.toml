@@ -16,3 +16,9 @@ active_low = true   # true: Relais zieht bei Pin = LOW an. ANNAHME, bitte an Har
 
 [timer]
 run_minutes = 30
+
+[web]
+enabled = true
+host = "0.0.0.0"   # "127.0.0.1" = nur lokal (z. B. hinter einem Reverse-Proxy mit HTTPS)
+port = 8080
+token = ""         # optional: Zugriffstoken; wenn gesetzt, verlangen alle /api-Aufrufe den Header X-Token
