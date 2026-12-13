@@ -7,12 +7,12 @@ rel1 = 23
 rel4 = 15
 
 [inputs]
-active_low = true   # true: "aktiv" = Pin auf GND (Pull-up intern). ANNAHME, bitte an Hardware prüfen
+active_low = true   # true: "aktiv" = Pin auf GND (Pull-up intern).
 debounce_s = 0.2
 long_press_s = 1.0
 
 [relays]
-active_low = true   # true: Relais zieht bei Pin = LOW an. ANNAHME, bitte an Hardware prüfen
+active_low = true   # true: Relais zieht bei Pin = LOW an.
 
 [timer]
 run_minutes = 30
