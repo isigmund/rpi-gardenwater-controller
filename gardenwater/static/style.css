@@ -27,3 +27,4 @@ button.secondary { background:transparent; color:var(--accent); border:2px solid
 body.test .item[data-relay] { cursor:pointer; outline:2px dashed #b45309; }
 body.test .item[data-relay]:active { filter:brightness(.9); }
 h2 small { text-transform:none; letter-spacing:0; font-weight:normal; }
+.item span small { display:block; color:var(--muted); font-size:.75rem; }

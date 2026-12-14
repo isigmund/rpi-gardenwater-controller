@@ -9,8 +9,8 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC1, AC2, AC4) 
 | AC1 | Eingang | 12 |
 | AC2 | Eingang | 16 |
 | AC4 | Eingang | 21 |
-| Rel1 | Relais | 23 |
-| Rel4 | Relais | 15 |
+| Rel1 | Relais (Pumpe) | 23 |
+| Rel4 | Relais (Signallampe, zeigt den Pumpenzustand) | 15 |
 
 ## Logik
 
