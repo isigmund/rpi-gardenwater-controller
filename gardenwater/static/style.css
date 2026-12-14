@@ -34,3 +34,4 @@ table.inputs { width:100%; border-collapse:separate; border-spacing:.5rem; }
 table.inputs th { text-align:left; font-weight:600; }
 table.inputs thead th { font-size:.8rem; color:var(--muted); font-weight:normal; }
 table.inputs td.item { display:table-cell; text-align:center; }
+table.inputs th small { display:block; font-weight:normal; color:var(--muted); font-size:.75rem; }

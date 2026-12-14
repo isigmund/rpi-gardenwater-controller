@@ -1,6 +1,7 @@
 # CLAUDE.md
 
 Raspberry-Pi-Dienst für Gartenwasser (Pins/Logik siehe README).
+AC1/AC2 = Bewässerungsmodul 1/2 (aktiv = braucht Wasser, Pumpe soll laufen), AC4 = Taster für manuelles Einschalten der Pumpe.
 Rel1 schaltet die Pumpe, Rel4 die Signallampe, die den Pumpenzustand anzeigt (beide laufen in der Logik immer gemeinsam; nur im Testmodus einzeln). Sprache der Doku: Deutsch.
 
 - Reine Logik in `gardenwater/logic.py` (ohne Hardware, getestet); GPIO nur in `gardenwater/main.py` (gpiozero, Import erst in `run`).

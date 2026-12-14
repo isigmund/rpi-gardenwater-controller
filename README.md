@@ -6,17 +6,17 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC1, AC2, AC4) 
 
 | Name | Typ | GPIO |
 |---|---|---|
-| AC1 | Eingang | 12 |
-| AC2 | Eingang | 16 |
-| AC4 | Eingang | 21 |
+| AC1 | Eingang (Bewässerungsmodul 1 braucht Wasser) | 12 |
+| AC2 | Eingang (Bewässerungsmodul 2 braucht Wasser) | 16 |
+| AC4 | Eingang (Taster: Pumpe manuell einschalten) | 21 |
 | Rel1 | Relais (Pumpe) | 23 |
 | Rel4 | Relais (Signallampe, zeigt den Pumpenzustand) | 15 |
 
 ## Logik
 
 - Alle Eingänge werden mit 200 ms entprellt.
-- Rel4 ist an, solange AC1 oder AC2 aktiv ist. Rel1 schaltet immer gemeinsam mit Rel4 (an und aus).
-- AC4 länger als 1 s aktiv (einmal pro Betätigung) startet einen Timer (Standard 30 min); währenddessen sind Rel1 und Rel4 an.
+- AC1/AC2 werden aktiv, wenn das jeweilige Bewässerungsmodul Wasser braucht; dann soll die Pumpe laufen. Rel4 ist an, solange AC1 oder AC2 aktiv ist. Rel1 schaltet immer gemeinsam mit Rel4 (an und aus).
+- AC4 ist der Taster für das manuelle Einschalten der Pumpe: länger als 1 s aktiv (einmal pro Betätigung) startet einen Timer (Standard 30 min); währenddessen sind Rel1 und Rel4 an.
 - Solange AC1 oder AC2 aktiv ist, werden Aktivierungen über AC4 ignoriert (auch nicht nachträglich, wenn AC4 gehalten wird und AC1/AC2 danach abfallen).
 - Ist AC4 erneut länger als 1 s aktiv, während der Timer läuft (und AC1/AC2 inaktiv sind), wird der Timer abgebrochen (alles aus).
 - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.

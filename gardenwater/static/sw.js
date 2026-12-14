@@ -1,5 +1,5 @@
 "use strict";
-const CACHE = "gw-v4";
+const CACHE = "gw-v5";
 const SHELL = ["./", "index.html", "style.css", "app.js", "common.js", "test.html", "test.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
