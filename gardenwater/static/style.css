@@ -21,3 +21,9 @@ button:disabled { opacity:.5; }
 .hint { color:var(--muted); font-size:.9rem; min-height:1.2em; }
 .conn { font-size:.85rem; opacity:.9; }
 .conn.bad { color:#fecaca; font-weight:bold; }
+#banner { background:#b45309; color:#fff; padding:.75rem 1.25rem; text-align:center; font-size:.95rem; }
+#banner[hidden] { display:none; }
+button.secondary { background:transparent; color:var(--accent); border:2px solid var(--accent); }
+body.test .item[data-relay] { cursor:pointer; outline:2px dashed #b45309; }
+body.test .item[data-relay]:active { filter:brightness(.9); }
+h2 small { text-transform:none; letter-spacing:0; font-weight:normal; }

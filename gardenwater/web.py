@@ -55,13 +55,40 @@ def make_server(state: SharedState, host: str, port: int, token: str = "") -> Th
                 return self._send(404, b"not found", "text/plain")
             self._send(200, f.read_bytes(), TYPES.get(f.suffix, "application/octet-stream"))
 
+        def _body(self) -> dict:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n > 1024:
+                raise ValueError("body too large")
+            data = json.loads(self.rfile.read(n) or b"{}")
+            if not isinstance(data, dict):
+                raise ValueError("object expected")
+            return data
+
         def do_POST(self):
-            if self.path.split("?", 1)[0] != "/api/ac4":
+            path = self.path.split("?", 1)[0]
+            if path not in ("/api/ac4", "/api/test", "/api/relay"):
                 return self._json(404, {"error": "not found"})
             if not self._authorized():
                 return self._json(401, {"error": "unauthorized"})
-            state.press_ac4()
-            log.info("AC4 per Web ausgelöst")
+            try:
+                body = self._body()
+            except ValueError:
+                return self._json(400, {"error": "bad request"})
+            if path == "/api/ac4":
+                if not state.press_ac4():
+                    return self._json(409, {"error": "Testmodus aktiv"})
+                log.info("AC4 per Web ausgelöst")
+            elif path == "/api/test":
+                if not isinstance(body.get("enabled"), bool):
+                    return self._json(400, {"error": "enabled (bool) fehlt"})
+                state.set_test_mode(body["enabled"])
+                log.warning("Testmodus %s", "AN (Steuerlogik umgangen)" if body["enabled"] else "AUS")
+            else:
+                if body.get("relay") not in state.RELAYS or not isinstance(body.get("on"), bool):
+                    return self._json(400, {"error": "relay (rel1|rel4) und on (bool) nötig"})
+                if not state.set_relay(body["relay"], body["on"]):
+                    return self._json(409, {"error": "Testmodus nicht aktiv"})
+                log.info("Testmodus: %s -> %s", body["relay"], "AN" if body["on"] else "AUS")
             self._json(200, {"ok": True})
 
     return ThreadingHTTPServer((host, port), Handler)

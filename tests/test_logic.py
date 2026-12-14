@@ -105,5 +105,15 @@ class ControllerTests(unittest.TestCase):
         self.assertGreater(self.c.timer_remaining(5.0), 0)
 
 
+class ResetTests(unittest.TestCase):
+    def test_reset_clears_timer(self):
+        c = Controller()
+        hold(c, 0, 1.0, a4=True)
+        self.assertGreater(c.timer_remaining(1.0), 0)
+        c.reset()
+        self.assertEqual(c.timer_remaining(1.0), 0.0)
+        self.assertFalse(c.update(2.0, False, False, False).rel4)
+
+
 if __name__ == "__main__":
     unittest.main()

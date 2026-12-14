@@ -48,6 +48,12 @@ class Controller:
         self._ac4_since: float | None = None
         self._ac4_fired = False
 
+    def reset(self) -> None:
+        """Zustand verwerfen (nach dem Testmodus)."""
+        self._timer_end = None
+        self._ac4_since = None
+        self._ac4_fired = False
+
     def timer_remaining(self, now: float) -> float:
         if self._timer_end is None:
             return 0.0
