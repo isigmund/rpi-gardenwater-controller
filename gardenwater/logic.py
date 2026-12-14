@@ -38,6 +38,8 @@ class Controller:
         * AC1 oder AC2 aktiv       -> ignoriert
         * Timer läuft nicht        -> Timer starten (`run_time` Sekunden)
         * Timer läuft              -> Timer abbrechen (alles aus)
+    - Wird AC1 oder AC2 aktiv, während der Timer läuft, endet der Timer (Module haben
+      Vorrang); danach bestimmen allein AC1/AC2 die Pumpe.
     - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.
     """
 
@@ -62,6 +64,9 @@ class Controller:
     def update(self, now: float, ac1: bool, ac2: bool, ac4: bool) -> Outputs:
         if self._timer_end is not None and now >= self._timer_end:
             self._timer_end = None
+
+        if (ac1 or ac2) and self._timer_end is not None:
+            self._timer_end = None  # Module haben Vorrang vor dem manuellen Timer
 
         if not ac4:
             self._ac4_since = None

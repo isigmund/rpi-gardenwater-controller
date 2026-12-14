@@ -94,11 +94,21 @@ class ControllerTests(unittest.TestCase):
         hold(self.c, 1.1, 3.0, a4=True)  # AC1 weg, AC4 weiter gehalten
         self.assertEqual(self.c.timer_remaining(3.0), 0.0)
 
-    def test_ac4_ignored_does_not_cancel_running_timer(self):
+    def test_module_cancels_running_timer(self):
+        hold(self.c, 0, 1.0, a4=True)
+        self.assertGreater(self.c.timer_remaining(1.0), 0)
+        o = self.c.update(10, True, False, False)
+        self.assertTrue(o.rel1 and o.rel4)
+        self.assertEqual(self.c.timer_remaining(10), 0.0)
+        # Modul fertig: Pumpe aus, kein Timer-Rest mehr
+        o = self.c.update(20, False, False, False)
+        self.assertFalse(o.rel1 or o.rel4)
+
+    def test_ac4_ignored_while_module_active_after_cancel(self):
         hold(self.c, 0, 1.0, a4=True)
         o = hold(self.c, 10, 11.0, a1=True, a4=True)
         self.assertTrue(o.rel4)
-        self.assertGreater(self.c.timer_remaining(11.0), 0)
+        self.assertEqual(self.c.timer_remaining(11.0), 0.0)
 
     def test_held_ac4_fires_only_once(self):
         hold(self.c, 0, 5.0, a4=True)
