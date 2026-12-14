@@ -1,0 +1,39 @@
+"use strict";
+let testMode = false;
+
+async function refresh() {
+  try {
+    const s = await api("/api/state");
+    testMode = s.test_mode;
+    ["ac1", "ac2", "ac4"].forEach((k) => {
+      setPill("raw_" + k, s["raw_" + k]);
+      setPill(k, s[k]);
+    });
+    setPill("rel1", s.rel1);
+    setPill("rel4", s.rel4);
+    document.body.classList.toggle("test", testMode);
+    $("banner").hidden = !testMode;
+    $("testleft").textContent = fmt(s.test_remaining_s);
+    $("relhint").textContent = testMode ? "– zum Schalten antippen" : "– nur im Testmodus schaltbar";
+    $("testtoggle").textContent = testMode ? "Testmodus beenden" : "Testmodus starten";
+    $("testtoggle").classList.toggle("secondary", testMode);
+    setConn(true);
+  } catch (e) {
+    setConn(false);
+  }
+}
+
+$("testtoggle").addEventListener("click", async () => {
+  if (!testMode && !confirm("Testmodus starten? Die Steuerlogik wird umgangen, beide Relais gehen aus.")) return;
+  try { await api("/api/test", "POST", { enabled: !testMode }); } catch (e) { $("msg").textContent = "Fehler beim Umschalten."; }
+  refresh();
+});
+
+document.querySelectorAll("[data-relay]").forEach((el) => el.addEventListener("click", async () => {
+  if (!testMode) return;
+  try { await api("/api/relay", "POST", { relay: el.dataset.relay, on: !el.classList.contains("on") }); } catch (e) { $("msg").textContent = "Fehler beim Schalten."; }
+  refresh();
+}));
+
+refresh();
+setInterval(refresh, 500);

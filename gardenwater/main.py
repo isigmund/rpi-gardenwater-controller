@@ -8,7 +8,9 @@ import time
 import tomllib
 from pathlib import Path
 
-from .logic import Controller, Debouncer
+from . import web
+from .logic import Controller, Debouncer, Outputs
+from .state import SharedState
 
 log = logging.getLogger("gardenwater")
 
@@ -17,6 +19,7 @@ DEFAULTS = {
     "inputs": {"active_low": True, "debounce_s": 0.2, "long_press_s": 1.0},
     "relays": {"active_low": True},
     "timer": {"run_minutes": 30.0},
+    "web": {"enabled": True, "host": "0.0.0.0", "port": 8080, "token": "", "test_timeout_s": 600},
     "poll_interval_s": 0.02,
 }
 
@@ -49,6 +52,12 @@ def run(cfg: dict) -> None:
     }
     deb = {n: Debouncer(inp["debounce_s"]) for n in ins}
     ctl = Controller(cfg["timer"]["run_minutes"] * 60, inp["long_press_s"])
+    shared = SharedState(cfg["timer"]["run_minutes"], inp["long_press_s"],
+                         cfg["web"]["test_timeout_s"])
+    srv = None
+    if cfg["web"]["enabled"]:
+        w = cfg["web"]
+        srv = web.start(shared, w["host"], w["port"], w["token"])
 
     stop = False
 
@@ -60,11 +69,27 @@ def run(cfg: dict) -> None:
     signal.signal(signal.SIGINT, _stop)
 
     last = None
+    was_test = False
     try:
         while not stop:
             now = time.monotonic()
-            s = {n: deb[n].update(bool(ins[n].is_active), now) for n in ins}
-            o = ctl.update(now, s["ac1"], s["ac2"], s["ac4"])
+            raw = {n: bool(ins[n].is_active) for n in ins}
+            s = {n: deb[n].update(raw[n], now) for n in ins}  # Entprellung läuft immer weiter (auch im Testmodus)
+            test = shared.test_outputs(now)
+            if test is None:
+                if was_test:
+                    ctl.reset()  # nach dem Testmodus sauber neu starten
+                    was_test = False
+                s["ac4"] = s["ac4"] or shared.virtual_ac4(now)  # Taster im Web-Interface
+                o = ctl.update(now, s["ac1"], s["ac2"], s["ac4"])
+            else:
+                was_test = True
+                # Testmodus: Logik umgangen; s bleibt der entprellte Zustand, raw wird zusätzlich gemeldet
+                o = Outputs(rel1=test[0], rel4=test[1])
+            shared.update(**s, **{"raw_" + n: v for n, v in raw.items()}, rel1=o.rel1, rel4=o.rel4,
+                          timer_remaining_s=round(ctl.timer_remaining(now), 1),
+                          test_mode=test is not None,
+                          test_remaining_s=round(shared.test_remaining(now), 1))
             for name, val in (("rel1", o.rel1), ("rel4", o.rel4)):
                 outs[name].value = val
             state = (s["ac1"], s["ac2"], s["ac4"], o.rel1, o.rel4)
@@ -74,6 +99,8 @@ def run(cfg: dict) -> None:
                 last = state
             time.sleep(cfg["poll_interval_s"])
     finally:
+        if srv:
+            srv.shutdown()
         for d in outs.values():
             d.off()
             d.close()
