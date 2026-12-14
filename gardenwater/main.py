@@ -74,7 +74,7 @@ def run(cfg: dict) -> None:
         while not stop:
             now = time.monotonic()
             raw = {n: bool(ins[n].is_active) for n in ins}
-            s = {n: deb[n].update(raw[n], now) for n in ins}  # Entprellung läuft immer weiter
+            s = {n: deb[n].update(raw[n], now) for n in ins}  # Entprellung läuft immer weiter (auch im Testmodus)
             test = shared.test_outputs(now)
             if test is None:
                 if was_test:
@@ -84,9 +84,9 @@ def run(cfg: dict) -> None:
                 o = ctl.update(now, s["ac1"], s["ac2"], s["ac4"])
             else:
                 was_test = True
-                s = raw  # Testmodus: Rohzustand der Eingänge anzeigen, Logik umgangen
+                # Testmodus: Logik umgangen; s bleibt der entprellte Zustand, raw wird zusätzlich gemeldet
                 o = Outputs(rel1=test[0], rel4=test[1])
-            shared.update(**s, rel1=o.rel1, rel4=o.rel4,
+            shared.update(**s, **{"raw_" + n: v for n, v in raw.items()}, rel1=o.rel1, rel4=o.rel4,
                           timer_remaining_s=round(ctl.timer_remaining(now), 1),
                           test_mode=test is not None,
                           test_remaining_s=round(shared.test_remaining(now), 1))

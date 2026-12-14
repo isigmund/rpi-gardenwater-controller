@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b45309">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Gartenwasser – Testmodus</title>
+</head>
+<body>
+<header class="testhead"><h1>Testmodus</h1><span><a href="./" class="navlink">← Übersicht</a> <span id="conn" class="conn">…</span></span></header>
+<div id="banner" hidden>TESTMODUS AKTIV – Steuerlogik umgangen. Endet automatisch in <b id="testleft">–</b>.</div>
+<main>
+  <section>
+    <h2>Eingänge <small>live</small></h2>
+    <table class="inputs">
+      <thead><tr><th></th><th>Roh <small>(sofort)</small></th><th>Entprellt <small>(für die Logik)</small></th></tr></thead>
+      <tbody>
+        <tr><th>AC1</th><td class="item" id="raw_ac1"><b class="pill">–</b></td><td class="item" id="ac1"><b class="pill">–</b></td></tr>
+        <tr><th>AC2</th><td class="item" id="raw_ac2"><b class="pill">–</b></td><td class="item" id="ac2"><b class="pill">–</b></td></tr>
+        <tr><th>AC4</th><td class="item" id="raw_ac4"><b class="pill">–</b></td><td class="item" id="ac4"><b class="pill">–</b></td></tr>
+      </tbody>
+    </table>
+  </section>
+  <section>
+    <h2>Ausgänge <small id="relhint"></small></h2>
+    <div class="grid">
+      <div class="item" id="rel1" data-relay="rel1"><span>Rel1 <small>Pumpe</small></span><b class="pill">–</b></div>
+      <div class="item" id="rel4" data-relay="rel4"><span>Rel4 <small>Signallampe</small></span><b class="pill">–</b></div>
+    </div>
+  </section>
+  <section>
+    <p class="hint">Umgeht die gesamte Steuerlogik: Relais einzeln schalten, Eingänge beobachten. Beim Ein- und Ausschalten des Testmodus gehen beide Relais aus; ein laufender Timer wird verworfen. Der Testmodus endet nach einiger Zeit ohne Bedienung automatisch.</p>
+    <button id="testtoggle" type="button">Testmodus starten</button>
+    <p id="msg" class="hint"></p>
+  </section>
+</main>
+<script src="common.js"></script>
+<script src="test.js"></script>
+</body>
+</html>

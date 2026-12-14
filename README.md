@@ -25,10 +25,10 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC1, AC2, AC4) 
 
 Läuft im selben Dienst (nur Standardbibliothek) auf `http://<pi>:8080`:
 
-- zeigt den entprellten Zustand von AC1, AC2, AC4, Rel1, Rel4 und die Timer-Restzeit (Aktualisierung jede Sekunde)
+- zeigt auf der Übersicht den entprellten Zustand von AC1, AC2, AC4, Rel1, Rel4 und die Timer-Restzeit (Aktualisierung jede Sekunde)
 - Button „AC4 auslösen“ wirkt wie ein langer AC4-Druck, inkl. aller Regeln (wird bei aktivem AC1/AC2 ignoriert, bricht einen laufenden Timer ab)
 - responsiv (Handy, Tablet, PC), Hell-/Dunkelmodus, installierbar als App (Manifest, Service Worker, Icons)
-- **Testmodus:** umgeht die gesamte Steuerlogik. Rel1 und Rel4 lassen sich einzeln antippen und schalten, die Eingänge zeigen den Rohzustand (ohne Entprellung). Beim Starten und Beenden gehen beide Relais aus, ein laufender Timer wird verworfen, der AC4-Button ist gesperrt. Aus Sicherheitsgründen endet der Testmodus nach `test_timeout_s` (Standard 10 min) ohne Bedienung automatisch, ein Neustart des Dienstes beendet ihn ebenfalls.
+- **Testmodus** auf einem eigenen Bildschirm (`/test.html`, Link „Testmodus“ oben): umgeht die gesamte Steuerlogik. Rel1 (Pumpe) und Rel4 (Signallampe) lassen sich einzeln antippen und schalten. AC1, AC2 und AC4 werden live angezeigt, jeweils als **Rohzustand** (sofort) und **entprellt** (so sieht es die Logik); das hilft beim Prüfen der Verdrahtung und bei flackernden Signalen. Beim Starten und Beenden gehen beide Relais aus, ein laufender Timer wird verworfen, der AC4-Button der Übersicht ist gesperrt, und dort erscheint ein Banner mit Link zum Testbildschirm. Der Testmodus endet nach `test_timeout_s` (Standard 10 min) ohne Bedienung automatisch; ein Neustart des Dienstes beendet ihn ebenfalls.
 - JSON-API: `GET /api/state`, `POST /api/ac4`, `POST /api/test` (`{"enabled": true}`), `POST /api/relay` (`{"relay": "rel1", "on": true}`)
 
 **Sicherheit:** Ohne `token` kann jeder im Netz AC4 auslösen. Nur im vertrauenswürdigen LAN betreiben oder in `[web]` ein `token` setzen. Installation als PWA auf dem Handy verlangt HTTPS (oder `localhost`); über reines `http://<pi>:8080` funktioniert das Web-Interface, aber der Browser bietet die Installation meist nicht an. Dafür einen Reverse-Proxy (z. B. Caddy) mit Zertifikat davorsetzen.

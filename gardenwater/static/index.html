@@ -11,8 +11,8 @@
 <title>Gartenwasser</title>
 </head>
 <body>
-<header><h1>Gartenwasser</h1><span id="conn" class="conn">…</span></header>
-<div id="banner" hidden>TESTMODUS – Steuerlogik umgangen. Relais werden von Hand geschaltet, Eingänge zeigen den Rohzustand. Endet automatisch in <b id="testleft">–</b>.</div>
+<header><h1>Gartenwasser</h1><span><a href="test.html" class="navlink">Testmodus</a> <span id="conn" class="conn">…</span></span></header>
+<a id="banner" href="test.html" hidden>TESTMODUS AKTIV – Steuerlogik umgangen, endet in <b id="testleft">–</b>. Zum Testbildschirm →</a>
 <main>
   <section>
     <h2>Eingänge</h2>
@@ -23,10 +23,10 @@
     </div>
   </section>
   <section>
-    <h2>Ausgänge <small id="relhint"></small></h2>
+    <h2>Ausgänge</h2>
     <div class="grid">
-      <div class="item" id="rel1" data-relay="rel1"><span>Rel1 <small>Pumpe</small></span><b class="pill">–</b></div>
-      <div class="item" id="rel4" data-relay="rel4"><span>Rel4 <small>Signallampe</small></span><b class="pill">–</b></div>
+      <div class="item" id="rel1"><span>Rel1 <small>Pumpe</small></span><b class="pill">–</b></div>
+      <div class="item" id="rel4"><span>Rel4 <small>Signallampe</small></span><b class="pill">–</b></div>
     </div>
   </section>
   <section>
@@ -36,12 +36,8 @@
     <button id="press" type="button">AC4 auslösen</button>
     <p id="msg" class="hint"></p>
   </section>
-  <section>
-    <h2>Testmodus</h2>
-    <p class="hint">Umgeht die gesamte Steuerlogik: Relais einzeln schalten, Eingänge beobachten. Beim Ein- und Ausschalten gehen beide Relais aus.</p>
-    <button id="testtoggle" type="button" class="secondary">Testmodus starten</button>
-  </section>
 </main>
+<script src="common.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

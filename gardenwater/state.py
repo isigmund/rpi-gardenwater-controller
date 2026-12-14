@@ -16,7 +16,8 @@ class SharedState:
         self._manual = {"rel1": False, "rel4": False}
         self._long_press = long_press
         self._snap = {
-            "ac1": False, "ac2": False, "ac4": False,
+            "ac1": False, "ac2": False, "ac4": False,  # entprellt (so sieht es die Logik)
+            "raw_ac1": False, "raw_ac2": False, "raw_ac4": False,  # unentprellt (Rohzustand)
             "rel1": False, "rel4": False,
             "timer_remaining_s": 0.0,
             "timer_total_s": run_minutes * 60,
