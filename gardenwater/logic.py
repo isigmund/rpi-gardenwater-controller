@@ -32,56 +32,56 @@ class Controller:
     """Zustandsautomat.
 
     Regeln:
-    - Rel4 (und Rel1 immer gemeinsam mit Rel4) ist an, solange AC1 oder AC2
+    - Rel4 (und Rel1 immer gemeinsam mit Rel4) ist an, solange AC_IN1 oder AC_IN2
       aktiv ist oder der Timer läuft.
-    - AC4 länger als `long_press` Sekunden aktiv (einmal pro Betätigung):
-        * AC1 oder AC2 aktiv       -> ignoriert
+    - AC_IN4 länger als `long_press` Sekunden aktiv (einmal pro Betätigung):
+        * AC_IN1 oder AC_IN2 aktiv       -> ignoriert
         * Timer läuft nicht        -> Timer starten (`run_time` Sekunden)
         * Timer läuft              -> Timer abbrechen (alles aus)
-    - Wird AC1 oder AC2 aktiv, während der Timer läuft, endet der Timer (Module haben
-      Vorrang); danach bestimmen allein AC1/AC2 die Pumpe.
-    - Aus, wenn AC1 und AC2 inaktiv sind und der Timer abgelaufen ist.
+    - Wird AC_IN1 oder AC_IN2 aktiv, während der Timer läuft, endet der Timer (Module haben
+      Vorrang); danach bestimmen allein AC_IN1/AC_IN2 die Pumpe.
+    - Aus, wenn AC_IN1 und AC_IN2 inaktiv sind und der Timer abgelaufen ist.
     """
 
     def __init__(self, run_time: float = 1800.0, long_press: float = 1.0) -> None:
         self.run_time = run_time
         self.long_press = long_press
         self._timer_end: float | None = None
-        self._ac4_since: float | None = None
-        self._ac4_fired = False
+        self._ac_in4_since: float | None = None
+        self._ac_in4_fired = False
 
     def reset(self) -> None:
         """Zustand verwerfen (nach dem Testmodus)."""
         self._timer_end = None
-        self._ac4_since = None
-        self._ac4_fired = False
+        self._ac_in4_since = None
+        self._ac_in4_fired = False
 
     def timer_remaining(self, now: float) -> float:
         if self._timer_end is None:
             return 0.0
         return max(0.0, self._timer_end - now)
 
-    def update(self, now: float, ac1: bool, ac2: bool, ac4: bool) -> Outputs:
+    def update(self, now: float, ac_in1: bool, ac_in2: bool, ac_in4: bool) -> Outputs:
         if self._timer_end is not None and now >= self._timer_end:
             self._timer_end = None
 
-        if (ac1 or ac2) and self._timer_end is not None:
+        if (ac_in1 or ac_in2) and self._timer_end is not None:
             self._timer_end = None  # Module haben Vorrang vor dem manuellen Timer
 
-        if not ac4:
-            self._ac4_since = None
-            self._ac4_fired = False
+        if not ac_in4:
+            self._ac_in4_since = None
+            self._ac_in4_fired = False
         else:
-            if self._ac4_since is None:
-                self._ac4_since = now
-            if not self._ac4_fired and now - self._ac4_since >= self.long_press:
-                self._ac4_fired = True  # Betätigung ist verbraucht, auch wenn ignoriert
-                if ac1 or ac2:
-                    pass  # AC1/AC2 aktiv: AC4 wird ignoriert
+            if self._ac_in4_since is None:
+                self._ac_in4_since = now
+            if not self._ac_in4_fired and now - self._ac_in4_since >= self.long_press:
+                self._ac_in4_fired = True  # Betätigung ist verbraucht, auch wenn ignoriert
+                if ac_in1 or ac_in2:
+                    pass  # AC_IN1/AC_IN2 aktiv: AC_IN4 wird ignoriert
                 elif self._timer_end is not None:
                     self._timer_end = None
                 else:
                     self._timer_end = now + self.run_time
 
-        run = ac1 or ac2 or self._timer_end is not None
+        run = ac_in1 or ac_in2 or self._timer_end is not None
         return Outputs(rel1=run, rel4=run)

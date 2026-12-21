@@ -4,7 +4,7 @@ from gardenwater.logic import Controller, Debouncer
 
 
 def drive(ctl, steps):
-    """steps: Liste (t, ac1, ac2, ac4) -> letzte Outputs."""
+    """steps: Liste (t, ac_in1, ac_in2, ac_in4) -> letzte Outputs."""
     out = None
     for t, a1, a2, a4 in steps:
         out = ctl.update(t, a1, a2, a4)
@@ -43,7 +43,7 @@ class ControllerTests(unittest.TestCase):
         o = self.c.update(0, False, False, False)
         self.assertEqual((o.rel1, o.rel4), (False, False))
 
-    def test_ac1_or_ac2_switch_both(self):
+    def test_ac_in1_or_ac_in2_switch_both(self):
         for a1, a2 in ((True, False), (False, True), (True, True)):
             c = Controller()
             o = c.update(0, a1, a2, False)
@@ -51,12 +51,12 @@ class ControllerTests(unittest.TestCase):
         o = c.update(1, False, False, False)
         self.assertEqual((o.rel1, o.rel4), (False, False))
 
-    def test_short_ac4_does_nothing(self):
+    def test_short_ac_in4_does_nothing(self):
         hold(self.c, 0, 0.9, a4=True)
         o = self.c.update(1.0 - 0.05, False, False, False)
         self.assertFalse(o.rel4)
 
-    def test_long_ac4_starts_timer(self):
+    def test_long_ac_in4_starts_timer(self):
         o = hold(self.c, 0, 1.0, a4=True)
         self.assertTrue(o.rel4 and o.rel1)
         o = hold(self.c, 1.1, 1000)
@@ -81,7 +81,7 @@ class ControllerTests(unittest.TestCase):
         self.assertFalse(o.rel1 or o.rel4)
         self.assertEqual(self.c.timer_remaining(11.0), 0.0)
 
-    def test_ac4_ignored_while_ac1_or_ac2_active(self):
+    def test_ac_in4_ignored_while_ac_in1_or_ac_in2_active(self):
         for a1, a2 in ((True, False), (False, True)):
             c = Controller()
             hold(c, 0, 1.0, a1=a1, a2=a2, a4=True)
@@ -89,9 +89,9 @@ class ControllerTests(unittest.TestCase):
             o = c.update(2, False, False, False)
             self.assertFalse(o.rel4)
 
-    def test_ac4_ignored_does_not_fire_later_when_ac_drops(self):
+    def test_ac_in4_ignored_does_not_fire_later_when_ac_drops(self):
         hold(self.c, 0, 1.0, a1=True, a4=True)
-        hold(self.c, 1.1, 3.0, a4=True)  # AC1 weg, AC4 weiter gehalten
+        hold(self.c, 1.1, 3.0, a4=True)  # AC_IN1 weg, AC_IN4 weiter gehalten
         self.assertEqual(self.c.timer_remaining(3.0), 0.0)
 
     def test_module_cancels_running_timer(self):
@@ -104,13 +104,13 @@ class ControllerTests(unittest.TestCase):
         o = self.c.update(20, False, False, False)
         self.assertFalse(o.rel1 or o.rel4)
 
-    def test_ac4_ignored_while_module_active_after_cancel(self):
+    def test_ac_in4_ignored_while_module_active_after_cancel(self):
         hold(self.c, 0, 1.0, a4=True)
         o = hold(self.c, 10, 11.0, a1=True, a4=True)
         self.assertTrue(o.rel4)
         self.assertEqual(self.c.timer_remaining(11.0), 0.0)
 
-    def test_held_ac4_fires_only_once(self):
+    def test_held_ac_in4_fires_only_once(self):
         hold(self.c, 0, 5.0, a4=True)
         self.assertGreater(self.c.timer_remaining(5.0), 0)
 

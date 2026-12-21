@@ -66,7 +66,7 @@ def make_server(state: SharedState, host: str, port: int, token: str = "") -> Th
 
         def do_POST(self):
             path = self.path.split("?", 1)[0]
-            if path not in ("/api/ac4", "/api/test", "/api/relay"):
+            if path not in ("/api/ac_in4", "/api/test", "/api/relay"):
                 return self._json(404, {"error": "not found"})
             if not self._authorized():
                 return self._json(401, {"error": "unauthorized"})
@@ -74,10 +74,10 @@ def make_server(state: SharedState, host: str, port: int, token: str = "") -> Th
                 body = self._body()
             except ValueError:
                 return self._json(400, {"error": "bad request"})
-            if path == "/api/ac4":
-                if not state.press_ac4():
+            if path == "/api/ac_in4":
+                if not state.press_ac_in4():
                     return self._json(409, {"error": "Testmodus aktiv"})
-                log.info("AC4 per Web ausgelöst")
+                log.info("AC_IN4 per Web ausgelöst")
             elif path == "/api/test":
                 if not isinstance(body.get("enabled"), bool):
                     return self._json(400, {"error": "enabled (bool) fehlt"})

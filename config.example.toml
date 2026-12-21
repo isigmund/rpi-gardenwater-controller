@@ -1,8 +1,9 @@
 # Kopie nach /etc/gardenwater.toml; nur Abweichungen von den Standardwerten nötig.
 [pins]            # BCM-Nummern
-ac1 = 12
-ac2 = 16
-ac4 = 21
+ac_in1 = 12
+ac_in2 = 16
+ac_in3 = 20   # nicht angeschlossen, wird nur auf der Testseite angezeigt
+ac_in4 = 21
 rel1 = 23
 rel4 = 15
 

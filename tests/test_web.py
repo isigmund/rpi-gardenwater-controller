@@ -27,20 +27,20 @@ class WebTests(unittest.TestCase):
         self.addCleanup(self.srv.server_close)
 
     def test_state(self):
-        self.state.update(ac1=True, rel4=True)
+        self.state.update(ac_in1=True, rel4=True)
         code, body, _ = req(self.srv, "/api/state")
         d = json.loads(body)
         self.assertEqual(code, 200)
-        self.assertTrue(d["ac1"] and d["rel4"])
+        self.assertTrue(d["ac_in1"] and d["rel4"])
         self.assertEqual(d["timer_total_s"], 1800)
 
-    def test_press_ac4(self):
-        self.assertFalse(self.state.virtual_ac4(0))
-        code, _, _ = req(self.srv, "/api/ac4", "POST")
+    def test_press_ac_in4(self):
+        self.assertFalse(self.state.virtual_ac_in4(0))
+        code, _, _ = req(self.srv, "/api/ac_in4", "POST")
         self.assertEqual(code, 200)
         import time
-        self.assertTrue(self.state.virtual_ac4(time.monotonic()))
-        self.assertFalse(self.state.virtual_ac4(time.monotonic() + 5))
+        self.assertTrue(self.state.virtual_ac_in4(time.monotonic()))
+        self.assertFalse(self.state.virtual_ac_in4(time.monotonic() + 5))
 
     def test_static_and_pwa_files(self):
         for p, ct in (("/", "text/html"), ("/manifest.webmanifest", "application/manifest+json"),
@@ -91,15 +91,15 @@ class TestModeTests(unittest.TestCase):
         self.assertEqual(req(self.srv, "/api/test", "POST", body={})[0], 400)
         self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1"})[0], 400)
 
-    def test_ac4_blocked_in_test_mode(self):
+    def test_ac_in4_blocked_in_test_mode(self):
         req(self.srv, "/api/test", "POST", body={"enabled": True})
-        self.assertEqual(req(self.srv, "/api/ac4", "POST")[0], 409)
+        self.assertEqual(req(self.srv, "/api/ac_in4", "POST")[0], 409)
 
     def test_virtual_press_cleared_when_test_mode_starts(self):
-        self.state.press_ac4(now=100)
+        self.state.press_ac_in4(now=100)
         self.state.set_test_mode(True, now=100)
         self.state.set_test_mode(False, now=101)
-        self.assertFalse(self.state.virtual_ac4(101))
+        self.assertFalse(self.state.virtual_ac_in4(101))
 
     def test_auto_expiry_turns_relays_off(self):
         st = SharedState(30, 1.0, test_timeout_s=10)
@@ -119,7 +119,7 @@ class TokenTests(unittest.TestCase):
         self.addCleanup(srv.shutdown)
         self.addCleanup(srv.server_close)
         self.assertEqual(req(srv, "/api/state")[0], 401)
-        self.assertEqual(req(srv, "/api/ac4", "POST")[0], 401)
+        self.assertEqual(req(srv, "/api/ac_in4", "POST")[0], 401)
         self.assertEqual(req(srv, "/api/state", token="falsch")[0], 401)
         self.assertEqual(req(srv, "/api/state", token="geheim")[0], 200)
         self.assertEqual(req(srv, "/")[0], 200)  # App-Hülle ohne Token

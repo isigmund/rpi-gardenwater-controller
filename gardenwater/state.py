@@ -16,8 +16,8 @@ class SharedState:
         self._manual = {"rel1": False, "rel4": False}
         self._long_press = long_press
         self._snap = {
-            "ac1": False, "ac2": False, "ac4": False,  # entprellt (so sieht es die Logik)
-            "raw_ac1": False, "raw_ac2": False, "raw_ac4": False,  # unentprellt (Rohzustand)
+            "ac_in1": False, "ac_in2": False, "ac_in3": False, "ac_in4": False,  # entprellt (so sieht es die Logik)
+            "raw_ac_in1": False, "raw_ac_in2": False, "raw_ac_in3": False, "raw_ac_in4": False,  # unentprellt (Rohzustand)
             "rel1": False, "rel4": False,
             "timer_remaining_s": 0.0,
             "timer_total_s": run_minutes * 60,
@@ -69,8 +69,8 @@ class SharedState:
         with self._lock:
             self._snap.update(values)
 
-    def press_ac4(self, now: float | None = None) -> bool:
-        """Virtueller AC4-Tastendruck (lang genug für die Langdruck-Erkennung). False im Testmodus."""
+    def press_ac_in4(self, now: float | None = None) -> bool:
+        """Virtueller AC_IN4-Tastendruck (lang genug für die Langdruck-Erkennung). False im Testmodus."""
         now = time.monotonic() if now is None else now
         with self._lock:
             if self._test_until is not None:
@@ -78,6 +78,6 @@ class SharedState:
             self._virtual_until = now + self._long_press + 0.5
             return True
 
-    def virtual_ac4(self, now: float) -> bool:
+    def virtual_ac_in4(self, now: float) -> bool:
         with self._lock:
             return now < self._virtual_until

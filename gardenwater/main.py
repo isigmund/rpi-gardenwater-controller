@@ -15,7 +15,7 @@ from .state import SharedState
 log = logging.getLogger("gardenwater")
 
 DEFAULTS = {
-    "pins": {"ac1": 12, "ac2": 16, "ac4": 21, "rel1": 23, "rel4": 15},
+    "pins": {"ac_in1": 12, "ac_in2": 16, "ac_in3": 20, "ac_in4": 21, "rel1": 23, "rel4": 15},
     "inputs": {"active_low": True, "debounce_s": 0.2, "long_press_s": 1.0},
     "relays": {"active_low": True},
     "timer": {"run_minutes": 30.0},
@@ -24,11 +24,19 @@ DEFAULTS = {
 }
 
 
+LEGACY_PINS = {"ac1": "ac_in1", "ac2": "ac_in2", "ac4": "ac_in4"}  # alte Schlüssel (vor 0.2)
+
+
 def load_config(path: Path | None) -> dict:
     cfg = {k: (dict(v) if isinstance(v, dict) else v) for k, v in DEFAULTS.items()}
     if path:
         with open(path, "rb") as f:
             user = tomllib.load(f)
+        pins = user.get("pins", {})
+        for old, new in LEGACY_PINS.items():
+            if old in pins:
+                log.warning("Config [pins] %s ist veraltet, bitte in %s umbenennen", old, new)
+                pins.setdefault(new, pins.pop(old))
         for k, v in user.items():
             if isinstance(v, dict):
                 cfg.setdefault(k, {}).update(v)
@@ -45,7 +53,7 @@ def run(cfg: dict) -> None:
     def make_in(pin):
         return DigitalInputDevice(pin, pull_up=inp["active_low"], bounce_time=None)
 
-    ins = {n: make_in(pins[n]) for n in ("ac1", "ac2", "ac4")}
+    ins = {n: make_in(pins[n]) for n in ("ac_in1", "ac_in2", "ac_in3", "ac_in4")}  # ac_in3: nur Anzeige (Testseite)
     outs = {
         n: DigitalOutputDevice(pins[n], active_high=not rel["active_low"], initial_value=False)
         for n in ("rel1", "rel4")
@@ -80,8 +88,8 @@ def run(cfg: dict) -> None:
                 if was_test:
                     ctl.reset()  # nach dem Testmodus sauber neu starten
                     was_test = False
-                s["ac4"] = s["ac4"] or shared.virtual_ac4(now)  # Taster im Web-Interface
-                o = ctl.update(now, s["ac1"], s["ac2"], s["ac4"])
+                s["ac_in4"] = s["ac_in4"] or shared.virtual_ac_in4(now)  # Taster im Web-Interface
+                o = ctl.update(now, s["ac_in1"], s["ac_in2"], s["ac_in4"])
             else:
                 was_test = True
                 # Testmodus: Logik umgangen; s bleibt der entprellte Zustand, raw wird zusätzlich gemeldet
@@ -92,9 +100,9 @@ def run(cfg: dict) -> None:
                           test_remaining_s=round(shared.test_remaining(now), 1))
             for name, val in (("rel1", o.rel1), ("rel4", o.rel4)):
                 outs[name].value = val
-            state = (s["ac1"], s["ac2"], s["ac4"], o.rel1, o.rel4)
+            state = (s["ac_in1"], s["ac_in2"], s["ac_in4"], o.rel1, o.rel4)
             if state != last:
-                log.info("AC1=%d AC2=%d AC4=%d -> Rel1=%d Rel4=%d (Rest %.0fs)",
+                log.info("AC_IN1=%d AC_IN2=%d AC_IN4=%d -> Rel1=%d Rel4=%d (Rest %.0fs)",
                          *map(int, state), ctl.timer_remaining(now))
                 last = state
             time.sleep(cfg["poll_interval_s"])
