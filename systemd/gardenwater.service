@@ -1,12 +1,23 @@
 [Unit]
-Description=Gartenwasser-Steuerung
-After=multi-user.target
+Description=Garden water controller (pump + signal lamp)
+After=network.target
 
 [Service]
+Type=simple
+User=gardenwater
+Group=gardenwater
+SupplementaryGroups=gpio
+Environment=PYTHONPATH=/opt/rpi-gardenwater-controller
+Environment=PYTHONDONTWRITEBYTECODE=1
+# lgpio creates a notification pipe in the working directory, so it must be writable.
+WorkingDirectory=/var/lib/gardenwater
+StateDirectory=gardenwater
 ExecStart=/usr/bin/python3 -m gardenwater.main -c /etc/gardenwater.toml
-WorkingDirectory=/opt/rpi-gardenwater-controller
 Restart=on-failure
-User=pi
+RestartSec=5
+NoNewPrivileges=true
+ProtectHome=true
+PrivateTmp=true
 
 [Install]
 WantedBy=multi-user.target

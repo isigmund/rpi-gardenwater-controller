@@ -38,13 +38,21 @@ Icons neu erzeugen: `python3 tools/make_icons.py`.
 
 ## Installation (Pi)
 
+Voraussetzung: Raspberry Pi OS Bookworm oder neuer (Python >= 3.11, systemd), Internetzugang.
+
 ```
-sudo apt install python3-gpiozero
-sudo cp config.example.toml /etc/gardenwater.toml   # Polarität prüfen!
-sudo cp -r . /opt/rpi-gardenwater-controller
-sudo cp systemd/gardenwater.service /etc/systemd/system/
-sudo systemctl enable --now gardenwater
+curl -fsSL https://raw.githubusercontent.com/isigmund/rpi-gardenwater-controller/main/install.sh | sudo bash
 ```
+
+Das Skript prüft zuerst die Voraussetzungen (root, Linux/Pi, systemd, apt, Python-Version, GitHub erreichbar, Port frei, GPIO-Gerät) und ändert nichts, wenn eine Prüfung fehlschlägt. Dann installiert es die Pakete (`python3-gpiozero`, GPIO-Backend `python3-lgpio`), legt den Systembenutzer `gardenwater` (Gruppe `gpio`) an, kopiert das Programm nach `/opt/rpi-gardenwater-controller`, legt `/etc/gardenwater.toml` an (nur wenn sie fehlt), installiert und aktiviert die systemd-Unit, prüft den GPIO-Zugriff und startet den Dienst. Erneutes Ausführen aktualisiert das Programm und behält die Config.
+
+Optionen (nach `bash -s --`): `--check` (nur prüfen), `--no-start`, `--ref <Branch|Tag|Commit>`, `--source <Ordner>` (lokaler Checkout), `--uninstall` (behält Config und Benutzer), `--uninstall --purge` (entfernt alles).
+
+```
+curl -fsSL https://raw.githubusercontent.com/isigmund/rpi-gardenwater-controller/main/install.sh | sudo bash -s -- --check
+```
+
+Nach der Installation: Polarität und Verdrahtung im Web-Interface unter `/test.html` prüfen, bevor die Pumpe angeschlossen wird. Logs: `journalctl -u gardenwater -f`.
 
 ## Tests (ohne Pi)
 
