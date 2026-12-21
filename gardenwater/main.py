@@ -15,8 +15,9 @@ from .state import SharedState
 log = logging.getLogger("gardenwater")
 
 DEFAULTS = {
-    "pins": {"ac_in1": 12, "ac_in2": 16, "ac_in3": 20, "ac_in4": 21, "rel1_card1": 14, "rel2_card1": 15, "rel1_card2": 18, "rel2_card2": 23},
-    "inputs": {"active_low": True, "debounce_s": 0.2, "long_press_s": 1.0},
+    "pins": {"ac_in1": 12, "ac_in2": 16, "ac_in3": 20, "ac_in4": 21, "dc_in1": 24, "dc_in2": 25, "dc_in3": 8, "dc_in4": 7,
+             "rel1_card1": 14, "rel2_card1": 15, "rel1_card2": 18, "rel2_card2": 23},
+    "inputs": {"active_low": True, "dc_active_low": True, "debounce_s": 0.2, "long_press_s": 1.0},
     "relays": {"active_low": True},
     "timer": {"run_minutes": 30.0},
     "web": {"enabled": True, "host": "0.0.0.0", "port": 8080, "token": "", "test_timeout_s": 600},
@@ -24,6 +25,7 @@ DEFAULTS = {
 }
 
 
+DC_INPUTS = ("dc_in1", "dc_in2", "dc_in3", "dc_in4")
 REMOVED_PINS = ("rel1", "rel4")  # alte Relais-Schlüssel (vor 0.3)
 LEGACY_PINS = {"ac1": "ac_in1", "ac2": "ac_in2", "ac4": "ac_in4"}  # alte Schlüssel (vor 0.2)
 
@@ -62,10 +64,12 @@ def run(cfg: dict) -> None:
 
     pins, inp, rel = cfg["pins"], cfg["inputs"], cfg["relays"]
     # pull_up=True: Eingang liegt im Ruhezustand auf 1; active_state=False -> "aktiv" = 0
-    def make_in(pin):
-        return DigitalInputDevice(pin, pull_up=inp["active_low"], bounce_time=None)
+    def make_in(pin, active_low):
+        return DigitalInputDevice(pin, pull_up=active_low, bounce_time=None)
 
-    ins = {n: make_in(pins[n]) for n in ("ac_in1", "ac_in2", "ac_in3", "ac_in4")}  # ac_in3: nur Anzeige (Testseite)
+    ins = {n: make_in(pins[n], inp["active_low"]) for n in ("ac_in1", "ac_in2", "ac_in3", "ac_in4")}
+    # ac_in3 und dc_in1..4: nur Anzeige auf der Testseite, nicht Teil der Logik
+    ins.update({n: make_in(pins[n], inp["dc_active_low"]) for n in DC_INPUTS})
     outs = {
         n: DigitalOutputDevice(pins[n], active_high=not rel["active_low"], initial_value=False)
         for n in SharedState.RELAYS

@@ -4,13 +4,18 @@ ac_in1 = 12
 ac_in2 = 16
 ac_in3 = 20   # nicht angeschlossen, wird nur auf der Testseite angezeigt
 ac_in4 = 21
+dc_in1 = 24   # digitale Eingänge: nicht verwendet, nur auf der Testseite
+dc_in2 = 25
+dc_in3 = 8    # GPIO7/8 sind die SPI-Chip-Selects (SPI muss deaktiviert bleiben)
+dc_in4 = 7
 rel1_card1 = 14   # Signallampe (zeigt den Pumpenzustand)
 rel2_card1 = 15   # nicht angeschlossen, nur auf der Testseite
 rel1_card2 = 18   # nicht angeschlossen, nur auf der Testseite
 rel2_card2 = 23   # Pumpe
 
 [inputs]
-active_low = true   # true: "aktiv" = Pin auf GND (Pull-up intern).
+active_low = true   # AC_IN: true: "aktiv" = Pin auf GND (Pull-up intern).
+dc_active_low = true   # DC_IN (nur Anzeige): gleiche Bedeutung; ANNAHME, nicht bestätigt
 debounce_s = 0.2
 long_press_s = 1.0
 

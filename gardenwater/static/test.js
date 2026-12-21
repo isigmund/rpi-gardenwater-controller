@@ -5,7 +5,7 @@ async function refresh() {
   try {
     const s = await api("/api/state");
     testMode = s.test_mode;
-    ["ac_in1", "ac_in2", "ac_in3", "ac_in4"].forEach((k) => {
+    ["ac_in1", "ac_in2", "ac_in3", "ac_in4", "dc_in1", "dc_in2", "dc_in3", "dc_in4"].forEach((k) => {
       setPill("raw_" + k, s["raw_" + k]);
       setPill(k, s[k]);
     });

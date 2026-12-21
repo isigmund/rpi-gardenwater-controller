@@ -17,7 +17,9 @@ class SharedState:
         self._long_press = long_press
         self._snap = {
             "ac_in1": False, "ac_in2": False, "ac_in3": False, "ac_in4": False,  # entprellt (so sieht es die Logik)
+            "dc_in1": False, "dc_in2": False, "dc_in3": False, "dc_in4": False,
             "raw_ac_in1": False, "raw_ac_in2": False, "raw_ac_in3": False, "raw_ac_in4": False,  # unentprellt (Rohzustand)
+            "raw_dc_in1": False, "raw_dc_in2": False, "raw_dc_in3": False, "raw_dc_in4": False,
             **dict.fromkeys(self.RELAYS, False),
             "timer_remaining_s": 0.0,
             "timer_total_s": run_minutes * 60,

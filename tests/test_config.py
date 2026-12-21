@@ -17,6 +17,16 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(
             (pins["ac_in1"], pins["ac_in2"], pins["ac_in3"], pins["ac_in4"]), (12, 16, 20, 21))
 
+    def test_dc_defaults(self):
+        c = load_config(None)
+        pins = c["pins"]
+        self.assertEqual((pins["dc_in1"], pins["dc_in2"], pins["dc_in3"], pins["dc_in4"]), (24, 25, 8, 7))
+        self.assertTrue(c["inputs"]["dc_active_low"])
+
+    def test_dc_pin_conflict_rejected(self):
+        with self.assertRaises(ValueError):
+            self._load("[pins]\ndc_in1 = 12\n")
+
     def test_relay_defaults(self):
         pins = load_config(None)["pins"]
         self.assertEqual((pins["rel1_card1"], pins["rel2_card1"], pins["rel1_card2"], pins["rel2_card2"]),
@@ -41,7 +51,7 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn("ac1", pins)
 
     def test_new_key_wins_over_legacy(self):
-        self.assertEqual(self._load("[pins]\nac1 = 5\nac_in1 = 7\n")["pins"]["ac_in1"], 7)
+        self.assertEqual(self._load("[pins]\nac1 = 5\nac_in1 = 27\n")["pins"]["ac_in1"], 27)
 
 
 if __name__ == "__main__":

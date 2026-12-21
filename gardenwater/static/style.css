@@ -41,6 +41,7 @@ table.inputs th small { display:block; font-weight:normal; color:var(--muted); f
 header { flex-wrap:wrap; gap:.25rem .75rem; }
 section { min-width:0; }
 table.inputs { table-layout:fixed; }
+table.inputs tr.group th { padding-top:.5rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); font-weight:600; }
 table.inputs th:first-child { width:40%; }
 table.inputs td.item { padding:.5rem .25rem; }
 table.inputs td .pill { margin-left:0; }

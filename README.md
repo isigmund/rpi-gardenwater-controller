@@ -1,6 +1,6 @@
 # rpi-gardenwater-controller
 
-Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2, AC_IN4; AC_IN3 ist nur zur Anzeige) und schaltet zwei Relais (Rel2_Card2 = Pumpe, Rel1_Card1 = Signallampe); zwei weitere Relais sind nicht angeschlossen und nur auf der Testseite sichtbar.
+Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2, AC_IN4; AC_IN3 ist nur zur Anzeige; dazu vier ungenutzte digitale Eingänge DC_IN1–4, ebenfalls nur auf der Testseite) und schaltet zwei Relais (Rel2_Card2 = Pumpe, Rel1_Card1 = Signallampe); zwei weitere Relais sind nicht angeschlossen und nur auf der Testseite sichtbar.
 
 ## Belegung (BCM)
 
@@ -10,6 +10,10 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2,
 | AC_IN2 | Eingang (Bewässerungsmodul 2 braucht Wasser) | 16 |
 | AC_IN3 | Eingang (nicht angeschlossen, nur auf der Testseite sichtbar) | 20 |
 | AC_IN4 | Eingang (Taster: Pumpe manuell einschalten) | 21 |
+| DC_IN1 | Digitaler Eingang (nicht verwendet, nur auf der Testseite) | 24 |
+| DC_IN2 | Digitaler Eingang (nicht verwendet, nur auf der Testseite) | 25 |
+| DC_IN3 | Digitaler Eingang (nicht verwendet, nur auf der Testseite) | 8 |
+| DC_IN4 | Digitaler Eingang (nicht verwendet, nur auf der Testseite) | 7 |
 | Rel1_Card1 | Relais (Signallampe, zeigt den Pumpenzustand) | 14 |
 | Rel2_Card1 | Relais (nicht angeschlossen, nur auf der Testseite) | 15 |
 | Rel1_Card2 | Relais (nicht angeschlossen, nur auf der Testseite) | 18 |
