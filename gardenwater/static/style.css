@@ -35,3 +35,16 @@ table.inputs th { text-align:left; font-weight:600; }
 table.inputs thead th { font-size:.8rem; color:var(--muted); font-weight:normal; }
 table.inputs td.item { display:table-cell; text-align:center; }
 table.inputs th small { display:block; font-weight:normal; color:var(--muted); font-size:.75rem; }
+.item > span { min-width:0; overflow-wrap:anywhere; }
+.pill { flex-shrink:0; white-space:nowrap; margin-left:.75rem; }
+.grid.relays { grid-template-columns:1fr; }
+header { flex-wrap:wrap; gap:.25rem .75rem; }
+section { min-width:0; }
+table.inputs { table-layout:fixed; }
+table.inputs th:first-child { width:40%; }
+table.inputs td.item { padding:.5rem .25rem; }
+table.inputs td .pill { margin-left:0; }
+@media (max-width:400px) { table.inputs thead th small { display:none; } }
+table.inputs th { overflow-wrap:anywhere; hyphens:auto; }
+table.inputs th small { overflow-wrap:anywhere; hyphens:auto; }
+@media (max-width:400px) { table.inputs th:first-child { width:46%; } table.inputs th small { font-size:.7rem; } .pill { padding:.15rem .5rem; font-size:.8rem; } }
