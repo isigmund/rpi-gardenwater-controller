@@ -4,7 +4,7 @@ let testMode = false, pressBusy = false;
 async function refresh() {
   try {
     const s = await api("/api/state");
-    ["ac1", "ac2", "ac4", "rel1", "rel4"].forEach((k) => setPill(k, s[k]));
+    ["ac_in1", "ac_in2", "ac_in4", "rel2_card2", "rel1_card1"].forEach((k) => setPill(k, s[k]));
     const rem = s.timer_remaining_s, tot = s.timer_total_s;
     $("bar").style.width = rem > 0 ? (100 * rem / tot) + "%" : "0";
     $("timertext").textContent = rem > 0 ? "Restzeit " + fmt(rem) : "Timer inaktiv";
@@ -12,7 +12,7 @@ async function refresh() {
     $("banner").hidden = !testMode;
     $("testleft").textContent = fmt(s.test_remaining_s);
     $("press").disabled = testMode || pressBusy;
-    $("press").textContent = rem > 0 && !(s.ac1 || s.ac2) ? "Timer abbrechen (AC4)" : "AC4 auslösen";
+    $("press").textContent = rem > 0 && !(s.ac_in1 || s.ac_in2) ? "Timer abbrechen (AC_IN4)" : "AC_IN4 auslösen";
     setConn(true);
   } catch (e) {
     setConn(false);
@@ -24,8 +24,8 @@ $("press").addEventListener("click", async () => {
   pressBusy = true;
   b.disabled = true;
   try {
-    await api("/api/ac4", "POST");
-    $("msg").textContent = "AC4 ausgelöst (wirkt nach ca. 1 s; ignoriert, solange AC1/AC2 aktiv ist).";
+    await api("/api/ac_in4", "POST");
+    $("msg").textContent = "AC_IN4 ausgelöst (wirkt nach ca. 1 s; ignoriert, solange AC_IN1/AC_IN2 aktiv ist).";
   } catch (e) {
     $("msg").textContent = "Fehler beim Auslösen.";
   }

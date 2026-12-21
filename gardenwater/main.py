@@ -9,13 +9,13 @@ import tomllib
 from pathlib import Path
 
 from . import web
-from .logic import Controller, Debouncer, Outputs
+from .logic import Controller, Debouncer
 from .state import SharedState
 
 log = logging.getLogger("gardenwater")
 
 DEFAULTS = {
-    "pins": {"ac1": 12, "ac2": 16, "ac4": 21, "rel1": 23, "rel4": 15},
+    "pins": {"ac_in1": 12, "ac_in2": 16, "ac_in3": 20, "ac_in4": 21, "rel1_card1": 14, "rel2_card1": 15, "rel1_card2": 18, "rel2_card2": 23},
     "inputs": {"active_low": True, "debounce_s": 0.2, "long_press_s": 1.0},
     "relays": {"active_low": True},
     "timer": {"run_minutes": 30.0},
@@ -24,16 +24,36 @@ DEFAULTS = {
 }
 
 
+REMOVED_PINS = ("rel1", "rel4")  # alte Relais-Schlüssel (vor 0.3)
+LEGACY_PINS = {"ac1": "ac_in1", "ac2": "ac_in2", "ac4": "ac_in4"}  # alte Schlüssel (vor 0.2)
+
+
 def load_config(path: Path | None) -> dict:
     cfg = {k: (dict(v) if isinstance(v, dict) else v) for k, v in DEFAULTS.items()}
     if path:
         with open(path, "rb") as f:
             user = tomllib.load(f)
+        pins = user.get("pins", {})
+        for old, new in LEGACY_PINS.items():
+            if old in pins:
+                log.warning("Config [pins] %s ist veraltet, bitte in %s umbenennen", old, new)
+                pins.setdefault(new, pins.pop(old))
+        for old in REMOVED_PINS:
+            if old in pins:
+                # Die Relais wurden umbenannt UND neu belegt: alte Werte nicht übernehmen.
+                log.warning("Config [pins] %s wird ignoriert (Relais heißen jetzt rel1_card1, "
+                            "rel2_card1, rel1_card2, rel2_card2); bitte Config anpassen", old)
+                del pins[old]
         for k, v in user.items():
             if isinstance(v, dict):
                 cfg.setdefault(k, {}).update(v)
             else:
                 cfg[k] = v
+    used = {}
+    for name, pin in cfg["pins"].items():
+        if pin in used:
+            raise ValueError(f"GPIO {pin} ist doppelt belegt: {used[pin]} und {name}")
+        used[pin] = name
     return cfg
 
 
@@ -45,10 +65,10 @@ def run(cfg: dict) -> None:
     def make_in(pin):
         return DigitalInputDevice(pin, pull_up=inp["active_low"], bounce_time=None)
 
-    ins = {n: make_in(pins[n]) for n in ("ac1", "ac2", "ac4")}
+    ins = {n: make_in(pins[n]) for n in ("ac_in1", "ac_in2", "ac_in3", "ac_in4")}  # ac_in3: nur Anzeige (Testseite)
     outs = {
         n: DigitalOutputDevice(pins[n], active_high=not rel["active_low"], initial_value=False)
-        for n in ("rel1", "rel4")
+        for n in SharedState.RELAYS
     }
     deb = {n: Debouncer(inp["debounce_s"]) for n in ins}
     ctl = Controller(cfg["timer"]["run_minutes"] * 60, inp["long_press_s"])
@@ -80,21 +100,23 @@ def run(cfg: dict) -> None:
                 if was_test:
                     ctl.reset()  # nach dem Testmodus sauber neu starten
                     was_test = False
-                s["ac4"] = s["ac4"] or shared.virtual_ac4(now)  # Taster im Web-Interface
-                o = ctl.update(now, s["ac1"], s["ac2"], s["ac4"])
+                s["ac_in4"] = s["ac_in4"] or shared.virtual_ac_in4(now)  # Taster im Web-Interface
+                o = ctl.update(now, s["ac_in1"], s["ac_in2"], s["ac_in4"])
+                relays = dict.fromkeys(SharedState.RELAYS, False)  # nicht angeschlossene Relais bleiben aus
+                relays["rel2_card2"], relays["rel1_card1"] = o.pump, o.lamp
             else:
                 was_test = True
                 # Testmodus: Logik umgangen; s bleibt der entprellte Zustand, raw wird zusätzlich gemeldet
-                o = Outputs(rel1=test[0], rel4=test[1])
-            shared.update(**s, **{"raw_" + n: v for n, v in raw.items()}, rel1=o.rel1, rel4=o.rel4,
+                relays = test
+            shared.update(**s, **{"raw_" + n: v for n, v in raw.items()}, **relays,
                           timer_remaining_s=round(ctl.timer_remaining(now), 1),
                           test_mode=test is not None,
                           test_remaining_s=round(shared.test_remaining(now), 1))
-            for name, val in (("rel1", o.rel1), ("rel4", o.rel4)):
+            for name, val in relays.items():
                 outs[name].value = val
-            state = (s["ac1"], s["ac2"], s["ac4"], o.rel1, o.rel4)
+            state = (s["ac_in1"], s["ac_in2"], s["ac_in4"], relays["rel2_card2"], relays["rel1_card1"])
             if state != last:
-                log.info("AC1=%d AC2=%d AC4=%d -> Rel1=%d Rel4=%d (Rest %.0fs)",
+                log.info("AC_IN1=%d AC_IN2=%d AC_IN4=%d -> Pumpe(Rel2_Card2)=%d Lampe(Rel1_Card1)=%d (Rest %.0fs)",
                          *map(int, state), ctl.timer_remaining(now))
                 last = state
             time.sleep(cfg["poll_interval_s"])
