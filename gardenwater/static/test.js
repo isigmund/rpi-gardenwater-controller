@@ -9,8 +9,7 @@ async function refresh() {
       setPill("raw_" + k, s["raw_" + k]);
       setPill(k, s[k]);
     });
-    setPill("rel1", s.rel1);
-    setPill("rel4", s.rel4);
+    ["rel1_card1", "rel2_card1", "rel1_card2", "rel2_card2"].forEach((k) => setPill(k, s[k]));
     document.body.classList.toggle("test", testMode);
     $("banner").hidden = !testMode;
     $("testleft").textContent = fmt(s.test_remaining_s);

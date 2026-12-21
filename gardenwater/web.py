@@ -85,7 +85,7 @@ def make_server(state: SharedState, host: str, port: int, token: str = "") -> Th
                 log.warning("Testmodus %s", "AN (Steuerlogik umgangen)" if body["enabled"] else "AUS")
             else:
                 if body.get("relay") not in state.RELAYS or not isinstance(body.get("on"), bool):
-                    return self._json(400, {"error": "relay (rel1|rel4) und on (bool) nötig"})
+                    return self._json(400, {"error": "relay (" + "|".join(state.RELAYS) + ") und on (bool) nötig"})
                 if not state.set_relay(body["relay"], body["on"]):
                     return self._json(409, {"error": "Testmodus nicht aktiv"})
                 log.info("Testmodus: %s -> %s", body["relay"], "AN" if body["on"] else "AUS")

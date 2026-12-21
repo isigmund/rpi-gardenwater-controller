@@ -7,6 +7,9 @@ from gardenwater import web
 from gardenwater.state import SharedState
 
 
+OFF = {"rel1_card1": False, "rel2_card1": False, "rel1_card2": False, "rel2_card2": False}
+
+
 def req(srv, path, method="GET", token=None, body=None):
     data = json.dumps(body).encode() if body is not None else (b"" if method == "POST" else None)
     r = urllib.request.Request(f"http://127.0.0.1:{srv.server_address[1]}{path}", method=method, data=data)
@@ -27,11 +30,11 @@ class WebTests(unittest.TestCase):
         self.addCleanup(self.srv.server_close)
 
     def test_state(self):
-        self.state.update(ac_in1=True, rel4=True)
+        self.state.update(ac_in1=True, rel1_card1=True)
         code, body, _ = req(self.srv, "/api/state")
         d = json.loads(body)
         self.assertEqual(code, 200)
-        self.assertTrue(d["ac_in1"] and d["rel4"])
+        self.assertTrue(d["ac_in1"] and d["rel1_card1"])
         self.assertEqual(d["timer_total_s"], 1800)
 
     def test_press_ac_in4(self):
@@ -68,28 +71,36 @@ class TestModeTests(unittest.TestCase):
         self.addCleanup(self.srv.server_close)
 
     def test_relay_rejected_when_not_in_test_mode(self):
-        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1", "on": True})[0], 409)
+        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel2_card2", "on": True})[0], 409)
         self.assertIsNone(self.state.test_outputs(0))
 
     def test_enable_switch_relays_disable(self):
         self.assertEqual(req(self.srv, "/api/test", "POST", body={"enabled": True})[0], 200)
-        self.assertEqual(self.state.test_outputs(0), (False, False))
-        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel4", "on": True})[0], 200)
-        self.assertEqual(self.state.test_outputs(0), (False, True))
-        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1", "on": True})[0], 200)
-        self.assertEqual(self.state.test_outputs(0), (True, True))
+        self.assertEqual(self.state.test_outputs(0), OFF)
+        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1_card1", "on": True})[0], 200)
+        self.assertEqual(self.state.test_outputs(0), {**OFF, "rel1_card1": True})
+        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel2_card2", "on": True})[0], 200)
+        self.assertEqual(self.state.test_outputs(0), {**OFF, "rel1_card1": True, "rel2_card2": True})
         req(self.srv, "/api/test", "POST", body={"enabled": False})
         self.assertIsNone(self.state.test_outputs(0))
         # erneut starten: Relais wieder aus
         req(self.srv, "/api/test", "POST", body={"enabled": True})
-        self.assertEqual(self.state.test_outputs(0), (False, False))
+        self.assertEqual(self.state.test_outputs(0), OFF)
+
+    def test_unconnected_relays_are_switchable_in_test_mode(self):
+        req(self.srv, "/api/test", "POST", body={"enabled": True})
+        for name in ("rel2_card1", "rel1_card2"):
+            self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": name, "on": True})[0], 200)
+        self.assertTrue(self.state.test_outputs(0)["rel2_card1"] and self.state.test_outputs(0)["rel1_card2"])
+        d = json.loads(req(self.srv, "/api/state")[1])
+        self.assertTrue(all(k in d for k in OFF))
 
     def test_validation(self):
         req(self.srv, "/api/test", "POST", body={"enabled": True})
         self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel9", "on": True})[0], 400)
-        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1", "on": "ja"})[0], 400)
+        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel2_card2", "on": "ja"})[0], 400)
         self.assertEqual(req(self.srv, "/api/test", "POST", body={})[0], 400)
-        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel1"})[0], 400)
+        self.assertEqual(req(self.srv, "/api/relay", "POST", body={"relay": "rel2_card2"})[0], 400)
 
     def test_ac_in4_blocked_in_test_mode(self):
         req(self.srv, "/api/test", "POST", body={"enabled": True})
@@ -104,12 +115,12 @@ class TestModeTests(unittest.TestCase):
     def test_auto_expiry_turns_relays_off(self):
         st = SharedState(30, 1.0, test_timeout_s=10)
         st.set_test_mode(True, now=0)
-        self.assertTrue(st.set_relay("rel1", True, now=5))   # verlängert auf 15
-        self.assertEqual(st.test_outputs(14), (True, False))
+        self.assertTrue(st.set_relay("rel2_card2", True, now=5))   # verlängert auf 15
+        self.assertEqual(st.test_outputs(14), {**OFF, "rel2_card2": True})
         self.assertIsNone(st.test_outputs(15))               # abgelaufen -> Logik wieder aktiv
-        self.assertFalse(st.set_relay("rel1", True, now=16))
+        self.assertFalse(st.set_relay("rel2_card2", True, now=16))
         st.set_test_mode(True, now=20)
-        self.assertEqual(st.test_outputs(21), (False, False))  # nichts übrig geblieben
+        self.assertEqual(st.test_outputs(21), OFF)  # nichts übrig geblieben
 
 
 class TokenTests(unittest.TestCase):

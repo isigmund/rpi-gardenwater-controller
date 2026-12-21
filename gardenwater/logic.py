@@ -24,15 +24,15 @@ class Debouncer:
 
 @dataclass
 class Outputs:
-    rel1: bool
-    rel4: bool
+    pump: bool   # Rel2_Card2
+    lamp: bool   # Rel1_Card1 (Signallampe)
 
 
 class Controller:
     """Zustandsautomat.
 
     Regeln:
-    - Rel4 (und Rel1 immer gemeinsam mit Rel4) ist an, solange AC_IN1 oder AC_IN2
+    - Lampe (Rel1_Card1) und Pumpe (Rel2_Card2) sind immer gemeinsam an, solange AC_IN1 oder AC_IN2
       aktiv ist oder der Timer läuft.
     - AC_IN4 länger als `long_press` Sekunden aktiv (einmal pro Betätigung):
         * AC_IN1 oder AC_IN2 aktiv       -> ignoriert
@@ -84,4 +84,4 @@ class Controller:
                     self._timer_end = now + self.run_time
 
         run = ac_in1 or ac_in2 or self._timer_end is not None
-        return Outputs(rel1=run, rel4=run)
+        return Outputs(pump=run, lamp=run)

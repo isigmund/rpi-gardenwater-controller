@@ -2,7 +2,7 @@
 
 Raspberry-Pi-Dienst für Gartenwasser (Pins/Logik siehe README).
 AC_IN1/AC_IN2 = Bewässerungsmodul 1/2 (aktiv = braucht Wasser, Pumpe soll laufen), AC_IN4 = Taster für manuelles Einschalten der Pumpe.
-Rel1 schaltet die Pumpe, Rel4 die Signallampe, die den Pumpenzustand anzeigt (beide laufen in der Logik immer gemeinsam; nur im Testmodus einzeln). Sprache der Doku: Deutsch.
+Rel2_Card2 (GPIO23) schaltet die Pumpe, Rel1_Card1 (GPIO14) die Signallampe, die den Pumpenzustand anzeigt (beide laufen in der Logik immer gemeinsam; nur im Testmodus einzeln). Rel2_Card1 (GPIO15) und Rel1_Card2 (GPIO18) sind nicht angeschlossen und nur auf der Testseite sichtbar/schaltbar; im Normalbetrieb bleiben sie aus. Sprache der Doku: Deutsch.
 
 - Reine Logik in `gardenwater/logic.py` (ohne Hardware, getestet); GPIO nur in `gardenwater/main.py` (gpiozero, Import erst in `run`).
 - Nur Standardbibliothek + gpiozero (auf dem Pi per apt). Python >= 3.11 (tomllib).

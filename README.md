@@ -1,6 +1,6 @@
 # rpi-gardenwater-controller
 
-Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2, AC_IN4; AC_IN3 ist nur zur Anzeige) und schaltet zwei Relais (Rel1, Rel4).
+Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2, AC_IN4; AC_IN3 ist nur zur Anzeige) und schaltet zwei Relais (Rel2_Card2 = Pumpe, Rel1_Card1 = Signallampe); zwei weitere Relais sind nicht angeschlossen und nur auf der Testseite sichtbar.
 
 ## Belegung (BCM)
 
@@ -10,14 +10,18 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2,
 | AC_IN2 | Eingang (Bewässerungsmodul 2 braucht Wasser) | 16 |
 | AC_IN3 | Eingang (nicht angeschlossen, nur auf der Testseite sichtbar) | 20 |
 | AC_IN4 | Eingang (Taster: Pumpe manuell einschalten) | 21 |
-| Rel1 | Relais (Pumpe) | 23 |
-| Rel4 | Relais (Signallampe, zeigt den Pumpenzustand) | 15 |
+| Rel1_Card1 | Relais (Signallampe, zeigt den Pumpenzustand) | 14 |
+| Rel2_Card1 | Relais (nicht angeschlossen, nur auf der Testseite) | 15 |
+| Rel1_Card2 | Relais (nicht angeschlossen, nur auf der Testseite) | 18 |
+| Rel2_Card2 | Relais (Pumpe) | 23 |
+
+> **Umbenennung / neue Belegung (0.3):** Die Relais hießen früher Rel1 (Pumpe, GPIO23) und Rel4 (Signallampe, GPIO15). Die Signallampe ist jetzt `Rel1_Card1` auf **GPIO14** (nicht mehr 15). Alte Config-Schlüssel `rel1`/`rel4` werden mit Warnung ignoriert, doppelt belegte GPIOs verhindern den Start.
 
 ## Logik
 
 - Alle Eingänge werden mit 200 ms entprellt.
-- AC_IN1/AC_IN2 werden aktiv, wenn das jeweilige Bewässerungsmodul Wasser braucht; dann soll die Pumpe laufen. Rel4 ist an, solange AC_IN1 oder AC_IN2 aktiv ist. Rel1 schaltet immer gemeinsam mit Rel4 (an und aus).
-- AC_IN4 ist der Taster für das manuelle Einschalten der Pumpe: länger als 1 s aktiv (einmal pro Betätigung) startet einen Timer (Standard 30 min); währenddessen sind Rel1 und Rel4 an.
+- AC_IN1/AC_IN2 werden aktiv, wenn das jeweilige Bewässerungsmodul Wasser braucht; dann soll die Pumpe laufen. Rel1_Card1 ist an, solange AC_IN1 oder AC_IN2 aktiv ist. Rel2_Card2 schaltet immer gemeinsam mit Rel1_Card1 (an und aus).
+- AC_IN4 ist der Taster für das manuelle Einschalten der Pumpe: länger als 1 s aktiv (einmal pro Betätigung) startet einen Timer (Standard 30 min); währenddessen sind Rel2_Card2 und Rel1_Card1 an.
 - Die Module haben Vorrang: Wird AC_IN1 oder AC_IN2 aktiv, während der manuelle Timer läuft, endet der Timer; danach bestimmen nur noch die Module die Pumpe.
 - Solange AC_IN1 oder AC_IN2 aktiv ist, werden Aktivierungen über AC_IN4 ignoriert (auch nicht nachträglich, wenn AC_IN4 gehalten wird und AC_IN1/AC_IN2 danach abfallen).
 - Ist AC_IN4 erneut länger als 1 s aktiv, während der Timer läuft (und AC_IN1/AC_IN2 inaktiv sind), wird der Timer abgebrochen (alles aus).
@@ -27,11 +31,11 @@ Python-Dienst für den Raspberry Pi: liest drei Eingangssignale (AC_IN1, AC_IN2,
 
 Läuft im selben Dienst (nur Standardbibliothek) auf `http://<pi>:8080`:
 
-- zeigt auf der Übersicht den entprellten Zustand von AC_IN1, AC_IN2, AC_IN4, Rel1, Rel4 und die Timer-Restzeit (Aktualisierung jede Sekunde)
+- zeigt auf der Übersicht den entprellten Zustand von AC_IN1, AC_IN2, AC_IN4, Rel2_Card2, Rel1_Card1 und die Timer-Restzeit (Aktualisierung jede Sekunde)
 - Button „AC_IN4 auslösen“ wirkt wie ein langer AC_IN4-Druck, inkl. aller Regeln (wird bei aktivem AC_IN1/AC_IN2 ignoriert, bricht einen laufenden Timer ab)
 - responsiv (Handy, Tablet, PC), Hell-/Dunkelmodus, installierbar als App (Manifest, Service Worker, Icons)
-- **Testmodus** auf einem eigenen Bildschirm (`/test.html`, Link „Testmodus“ oben): umgeht die gesamte Steuerlogik. Rel1 (Pumpe) und Rel4 (Signallampe) lassen sich einzeln antippen und schalten. AC_IN1, AC_IN2 und AC_IN4 werden live angezeigt, jeweils als **Rohzustand** (sofort) und **entprellt** (so sieht es die Logik); das hilft beim Prüfen der Verdrahtung und bei flackernden Signalen. Beim Starten und Beenden gehen beide Relais aus, ein laufender Timer wird verworfen, der AC_IN4-Button der Übersicht ist gesperrt, und dort erscheint ein Banner mit Link zum Testbildschirm. Der Testmodus endet nach `test_timeout_s` (Standard 10 min) ohne Bedienung automatisch; ein Neustart des Dienstes beendet ihn ebenfalls.
-- JSON-API: `GET /api/state`, `POST /api/ac_in4`, `POST /api/test` (`{"enabled": true}`), `POST /api/relay` (`{"relay": "rel1", "on": true}`)
+- **Testmodus** auf einem eigenen Bildschirm (`/test.html`, Link „Testmodus“ oben): umgeht die gesamte Steuerlogik. Rel2_Card2 (Pumpe) und Rel1_Card1 (Signallampe) lassen sich einzeln antippen und schalten; die nicht angeschlossenen Relais Rel2_Card1 und Rel1_Card2 sind dort ebenfalls sichtbar und schaltbar. AC_IN1, AC_IN2 und AC_IN4 werden live angezeigt, jeweils als **Rohzustand** (sofort) und **entprellt** (so sieht es die Logik); das hilft beim Prüfen der Verdrahtung und bei flackernden Signalen. Beim Starten und Beenden gehen beide Relais aus, ein laufender Timer wird verworfen, der AC_IN4-Button der Übersicht ist gesperrt, und dort erscheint ein Banner mit Link zum Testbildschirm. Der Testmodus endet nach `test_timeout_s` (Standard 10 min) ohne Bedienung automatisch; ein Neustart des Dienstes beendet ihn ebenfalls.
+- JSON-API: `GET /api/state`, `POST /api/ac_in4`, `POST /api/test` (`{"enabled": true}`), `POST /api/relay` (`{"relay": "rel2_card2", "on": true}`)
 
 **Sicherheit:** Ohne `token` kann jeder im Netz AC_IN4 auslösen. Nur im vertrauenswürdigen LAN betreiben oder in `[web]` ein `token` setzen. Installation als PWA auf dem Handy verlangt HTTPS (oder `localhost`); über reines `http://<pi>:8080` funktioniert das Web-Interface, aber der Browser bietet die Installation meist nicht an. Dafür einen Reverse-Proxy (z. B. Caddy) mit Zertifikat davorsetzen.
 

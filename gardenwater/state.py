@@ -6,19 +6,19 @@ import time
 
 
 class SharedState:
-    RELAYS = ("rel1", "rel4")
+    RELAYS = ("rel1_card1", "rel2_card1", "rel1_card2", "rel2_card2")
 
     def __init__(self, run_minutes: float, long_press: float, test_timeout_s: float = 600.0) -> None:
         self._lock = threading.Lock()
         self._virtual_until = 0.0
         self._test_timeout = test_timeout_s
         self._test_until: float | None = None  # None = Testmodus aus
-        self._manual = {"rel1": False, "rel4": False}
+        self._manual = dict.fromkeys(self.RELAYS, False)
         self._long_press = long_press
         self._snap = {
             "ac_in1": False, "ac_in2": False, "ac_in3": False, "ac_in4": False,  # entprellt (so sieht es die Logik)
             "raw_ac_in1": False, "raw_ac_in2": False, "raw_ac_in3": False, "raw_ac_in4": False,  # unentprellt (Rohzustand)
-            "rel1": False, "rel4": False,
+            **dict.fromkeys(self.RELAYS, False),
             "timer_remaining_s": 0.0,
             "timer_total_s": run_minutes * 60,
             "test_mode": False,
@@ -36,7 +36,7 @@ class SharedState:
     def set_test_mode(self, enabled: bool, now: float | None = None) -> None:
         now = time.monotonic() if now is None else now
         with self._lock:
-            self._manual = {"rel1": False, "rel4": False}  # Ein-/Austritt: Relais aus
+            self._manual = dict.fromkeys(self.RELAYS, False)  # Ein-/Austritt: Relais aus
             self._virtual_until = 0.0
             self._test_until = now + self._test_timeout if enabled else None
 
@@ -50,16 +50,16 @@ class SharedState:
             self._test_until = now + self._test_timeout
             return True
 
-    def test_outputs(self, now: float) -> tuple[bool, bool] | None:
-        """(rel1, rel4) im Testmodus, sonst None. Beendet abgelaufenen Testmodus."""
+    def test_outputs(self, now: float) -> dict[str, bool] | None:
+        """Relaiszustände {name: bool} im Testmodus, sonst None. Beendet abgelaufenen Testmodus."""
         with self._lock:
             if self._test_until is None:
                 return None
             if now >= self._test_until:
                 self._test_until = None
-                self._manual = {"rel1": False, "rel4": False}
+                self._manual = dict.fromkeys(self.RELAYS, False)
                 return None
-            return self._manual["rel1"], self._manual["rel4"]
+            return dict(self._manual)
 
     def test_remaining(self, now: float) -> float:
         with self._lock:

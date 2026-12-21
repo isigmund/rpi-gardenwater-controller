@@ -4,7 +4,7 @@ let testMode = false, pressBusy = false;
 async function refresh() {
   try {
     const s = await api("/api/state");
-    ["ac_in1", "ac_in2", "ac_in4", "rel1", "rel4"].forEach((k) => setPill(k, s[k]));
+    ["ac_in1", "ac_in2", "ac_in4", "rel2_card2", "rel1_card1"].forEach((k) => setPill(k, s[k]));
     const rem = s.timer_remaining_s, tot = s.timer_total_s;
     $("bar").style.width = rem > 0 ? (100 * rem / tot) + "%" : "0";
     $("timertext").textContent = rem > 0 ? "Restzeit " + fmt(rem) : "Timer inaktiv";
